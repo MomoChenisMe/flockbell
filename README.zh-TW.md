@@ -27,7 +27,20 @@ flockbell 讀的是 [herdr-core](https://github.com/herdrdev/herdr-core)（`hc`�
 
 ## 安裝
 
-需要 macOS 13 以上、herdr-core、[Rust](https://rustup.rs) 和 Node.js。
+需要 macOS 13 以上和 [herdr-core](https://github.com/herdrdev/herdr-core)。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MomoChenisMe/flockbell/main/install.sh | sh
+```
+
+它會下載最新的[版本](https://github.com/MomoChenisMe/flockbell/releases)、核對檢查碼、放進「應用程式」資料夾，然後打開。要更新時，再執行同一行就好。
+
+這個 app 沒有經過 Apple 公證。用瀏覽器下載 zip 會被 macOS 擋下來，用上面那一行不會。
+
+<details>
+<summary>自己編譯</summary>
+
+需要 [Rust](https://rustup.rs) 和 Node.js。
 
 ```sh
 git clone https://github.com/MomoChenisMe/flockbell
@@ -36,7 +49,9 @@ npm install
 npm run install:mac
 ```
 
-目前還沒有簽章好的下載版。
+</details>
+
+要移除時，從選單列的圖示結束它，再刪掉 `flockbell.app`。
 
 ## 設定
 
@@ -54,6 +69,16 @@ npm run install:mac
 npm run dev     # 執行
 npm test        # 測試：列表怎麼排、設定、瀏海是否被佔用
 ```
+
+### 發新版
+
+把 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 改成同一個版本，再推標籤：
+
+```sh
+git tag v0.1.1 && git push origin v0.1.1
+```
+
+GitHub Actions 會編譯兩種 Mac 都能用的 app，並建立版本。
 
 ## 授權
 

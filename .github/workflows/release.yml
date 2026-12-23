@@ -1,0 +1,35 @@
+# A tag v1.2.3 becomes a release with the app for both kinds of Mac; install.sh takes the newest one.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          for have in "$(jq -r .version package.json)" "$(jq -r .version src-tauri/tauri.conf.json)" "$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)"; do
+            [ "$have" = "$want" ] || { echo "The tag says $want, a file says $have"; exit 1; }
+          done
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: cargo test --locked
+        working-directory: src-tauri
+      - run: npx tauri build --target universal-apple-darwin
+      - name: Pack
+        run: |
+          cd src-tauri/target/universal-apple-darwin/release/bundle/macos
+          codesign --verify --deep --strict flockbell.app
+          ditto -c -k --keepParent flockbell.app "$GITHUB_WORKSPACE/flockbell-macos.zip"
+          cd "$GITHUB_WORKSPACE" && shasum -a 256 flockbell-macos.zip > flockbell-macos.zip.sha256
+      - run: gh release create "$GITHUB_REF_NAME" flockbell-macos.zip flockbell-macos.zip.sha256 --verify-tag --generate-notes --title "flockbell ${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ github.token }}

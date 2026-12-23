@@ -27,7 +27,20 @@ On a screen without a notch, the same island comes out of the top edge when ther
 
 ## Install
 
-You need macOS 13 or later, herdr-core, [Rust](https://rustup.rs) and Node.js.
+You need macOS 13 or later and [herdr-core](https://github.com/herdrdev/herdr-core).
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MomoChenisMe/flockbell/main/install.sh | sh
+```
+
+It takes the newest [release](https://github.com/MomoChenisMe/flockbell/releases), checks it against its checksum, puts the app in `/Applications` and opens it. Run the same line again to update.
+
+The app is not notarized by Apple. macOS blocks it when you download the zip with a browser; the line above does not have that problem.
+
+<details>
+<summary>Build it yourself</summary>
+
+You need [Rust](https://rustup.rs) and Node.js.
 
 ```sh
 git clone https://github.com/MomoChenisMe/flockbell
@@ -36,7 +49,9 @@ npm install
 npm run install:mac
 ```
 
-There is no signed download yet.
+</details>
+
+To remove it, quit it from its menu bar icon and delete `flockbell.app`.
 
 ## Settings
 
@@ -62,6 +77,16 @@ npm test        # the model, the settings and the check for other apps on the no
 | `src-tauri/src/island.rs` | the window over the notch |
 | `src-tauri/src/tray.rs` | the menu bar icon and its menu |
 | `ui/` | draws the island |
+
+### Release
+
+Set the same version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, then push the tag:
+
+```sh
+git tag v0.1.1 && git push origin v0.1.1
+```
+
+GitHub Actions builds the app for both kinds of Mac and makes the release.
 
 ## License
 
