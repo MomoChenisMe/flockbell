@@ -1,0 +1,17 @@
+{
+  "name": "flockbell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your coding agents in the MacBook notch, read from herdr-core (hc).",
+  "license": "MIT",
+  "repository": "github:MomoChenisMe/flockbell",
+  "scripts": {
+    "dev": "tauri dev",
+    "test": "cd src-tauri && cargo test",
+    "build": "tauri build",
+    "install:mac": "tauri build && scripts/install.sh"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

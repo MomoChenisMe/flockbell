@@ -1,0 +1,82 @@
+/* The island: black, as the notch is. It is the notch when nothing happens, grows ears when an agent runs or waits, and
+   opens when the pointer comes or an agent asks for the user. On a screen without a notch it draws one (.drawn). */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; -webkit-user-select: none; user-select: none; cursor: default; }
+body { font: 12.5px/1.35 -apple-system, "SF Pro Text", "PingFang TC", sans-serif; color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+:root { --nw: 185px; --nh: 32px; --ear: 0px; --w: var(--nw); --h: var(--nh); --ask: #ff9f0a; --work: #4aa3ff; --done: #30d158; --fail: #ff453a; --dim: rgba(245, 245, 247, .56); --line: rgba(255, 255, 255, .1); }
+.island, .wrap { --c: transparent; position: absolute; top: 0; left: 50%; width: calc(var(--w) + 2 * var(--ear)); transform: translateX(-50%); }
+.island { height: var(--h); background: #000; border-radius: 0 0 11px 11px; overflow: hidden; transition: width .36s cubic-bezier(.3, 1.3, .45, 1), height .36s cubic-bezier(.3, 1.3, .45, 1), border-radius .3s ease; }
+.island.open { border-radius: 0 0 24px 24px; background: radial-gradient(130% 70% at 50% 100%, color-mix(in srgb, var(--c) 34%, transparent), transparent 72%), #000; }
+.island::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.island.open::after { border-bottom: 2px solid var(--c); }
+.s-ask { --c: var(--ask) !important; } .s-work { --c: var(--work) !important; } .s-done { --c: var(--done) !important; } .s-fail { --c: var(--fail) !important; }
+/* the most urgent state colours the left ear and fades to black before the notch */
+.island.ears { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 78%, #000) 0, #000 calc(var(--ear) + 6px)); }
+.island.ears #left .dot { background: #fff; box-shadow: none; }
+/* the small outward curves where the island meets the top edge, as the notch has them */
+.wrap { height: 7px; pointer-events: none; transition: width .36s cubic-bezier(.3, 1.3, .45, 1); }
+.wrap::before, .wrap::after { content: ''; position: absolute; top: 0; width: 7px; height: 7px; opacity: 0; transition: opacity .2s; }
+.wrap.wide::before, .wrap.wide::after { opacity: 1; }
+.wrap::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 6.5px, #000 7px); }
+.wrap::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 6.5px, #000 7px); }
+.wrap.ears::before { background: radial-gradient(circle at 0 100%, transparent 6.5px, color-mix(in srgb, var(--c) 78%, #000) 7px); }
+
+/* drawn on a screen without a notch: nothing at all while there is nothing to say */
+.drawn .island:not(.open):not(.ears) { opacity: 0; }
+
+.strip { position: absolute; top: 0; left: 0; right: 0; height: var(--nh); display: flex; align-items: center; justify-content: space-between; padding: 0 11px; box-sizing: border-box; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.strip > span { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+.island.ears .strip > span, .island.open .strip > span { opacity: 1; }
+.brand { color: var(--dim); font-weight: 500; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #636366; }
+.dot.ask { background: var(--ask); box-shadow: 0 0 0 3px rgba(255, 159, 10, .22); }
+.dot.work { background: var(--work); animation: pulse 1.4s ease-in-out infinite; }
+.dot.done { background: var(--done); } .dot.done.seen { background: none; box-shadow: inset 0 0 0 1.5px var(--done); }
+.dot.fail { background: var(--fail); }
+@keyframes pulse { 50% { opacity: .35; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* a progress: a ring with its number inside. Three digits do not fit: at 100 the ring is full and says nothing */
+.dial { position: relative; width: 22px; height: 22px; flex: none; display: grid; place-items: center; }
+.dial b { font-size: 9.5px; font-weight: 600; line-height: 1; }
+.dial i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--work) calc(var(--p, 0) * 1%), rgba(255, 255, 255, .2) 0); -webkit-mask: radial-gradient(circle, transparent 8.5px, #000 9px); mask: radial-gradient(circle, transparent 8.5px, #000 9px); }
+
+.dial i.spin { background: conic-gradient(var(--work) 30%, rgba(255, 255, 255, .2) 0); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.panel { position: absolute; top: var(--nh); left: 50%; width: 430px; max-height: 520px; overflow-y: auto; scrollbar-width: none; transform: translateX(-50%); box-sizing: border-box; padding: 4px 8px 8px; opacity: 0; transition: opacity .16s; pointer-events: none; }
+.island.open .panel { opacity: 1; transition: opacity .25s .1s; pointer-events: auto; }
+.panel::-webkit-scrollbar { display: none; }
+
+/* one tab per app the agents come from */
+.tabs { display: flex; gap: 3px; padding: 3px 4px 5px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+.tabs button { display: flex; align-items: center; gap: 5px; flex: none; padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 500; color: var(--dim); }
+.tabs button.on { background: rgba(255, 255, 255, .16); color: #f5f5f7; }
+.tabs button.hot:not(.on) { background: rgba(255, 255, 255, .09); color: #f5f5f7; }
+.tabs em { font-style: normal; font-variant-numeric: tabular-nums; }
+.tabs em.ask { color: var(--ask); font-weight: 600; }
+.tag { width: 7px; height: 7px; border-radius: 2px; background: var(--s); flex: none; }
+
+.group { padding: 7px 8px 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; color: var(--dim); display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 1px 9px; align-items: center; padding: 6px 8px; border-radius: 9px; }
+.row.hot { background: rgba(255, 255, 255, .11); }
+.name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { font-size: 11.5px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meta.ask { color: var(--ask); font-weight: 600; } .meta.fail { color: var(--fail); } .meta.done:not(.seen) { color: var(--done); }
+.sub { grid-column: 2 / 4; display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11px; color: var(--dim); }
+.sub .from { display: flex; align-items: center; gap: 4px; flex: none; color: color-mix(in srgb, var(--s) 70%, #f5f5f7); }
+.sub .rest { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { grid-column: 2 / 4; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .16); margin-top: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: calc(var(--p, 0) * 1%); background: var(--work); border-radius: 2px; transition: width .4s; }
+.acts { grid-column: 2 / 4; display: flex; gap: 6px; margin-top: 6px; }
+.acts button { padding: 4px 10px; border-radius: 7px; background: #f5f5f7; color: #111; font-size: 11.5px; font-weight: 600; }
+.acts button + button { background: rgba(255, 255, 255, .16); color: #f5f5f7; }
+.acts button.hot { filter: brightness(.86); }
+.acts button.sent { background: none; color: var(--dim); padding-left: 0; }
+.empty { padding: 12px 8px 8px; color: var(--dim); text-align: center; }
+.more { padding: 4px 8px 2px; font-size: 11px; color: var(--dim); }
+.opts { display: flex; justify-content: flex-end; margin-top: 4px; padding: 6px 8px 0; border-top: 1px solid var(--line); }
+.opts button { font-size: 10.5px; color: var(--dim); border-radius: 6px; padding: 3px 7px; }
+.opts button.hot { background: rgba(255, 255, 255, .12); color: #f5f5f7; }
+.toast .row { padding: 8px 8px 6px; }
+.toast .name { font-size: 13.5px; }
