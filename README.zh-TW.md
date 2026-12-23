@@ -6,9 +6,13 @@ flockbell 讀的是 [herdr-core](https://github.com/herdrdev/herdr-core)（`hc`�
 
 [English](README.md)
 
+![瀏海上打開的清單：一個 agent 在等你、三個執行中、一個做完了](docs/images/open.zh-TW.png)
+
 ## 看得到什麼
 
 **收起來時**，瀏海旁邊寫幾個 agent 在等你、幾個在做事，或你上次看過之後做完了幾個。知道進度時，右邊會有一圈進度。
+
+![收起來時：一個 agent 在等你，一件工作做到 64%](docs/images/closed.zh-TW.png)
 
 **打開時**，把滑鼠移到瀏海：
 
@@ -19,6 +23,10 @@ flockbell 讀的是 [herdr-core](https://github.com/herdrdev/herdr-core)（`hc`�
 - app 加上的按鈕，例如下一步
 
 **跳出來 6 秒**：agent 開始等你、出錯或做完時。可以有音效，也可以關掉。
+
+![一個 agent 做完了：它那一列，和 app 加上的按鈕](docs/images/toast.zh-TW.png)
+
+圖中都是範例資料。
 
 ## 所有 app 共用一個島
 

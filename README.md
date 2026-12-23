@@ -6,9 +6,13 @@ flockbell reads [herdr-core](https://github.com/herdrdev/herdr-core) (`hc`), so 
 
 [繁體中文](README.zh-TW.md)
 
+![The open list on the notch: one agent needs you, three work, one is done](docs/images/open.png)
+
 ## What it shows
 
 **Closed**, beside the notch: how many agents need you, how many work, or how many finished since you last looked. A progress, when one is known, is a ring on the right.
+
+![Closed: one agent needs you, and a job is at 64 percent](docs/images/closed.png)
 
 **Open**, when the pointer comes to the notch:
 
@@ -19,6 +23,10 @@ flockbell reads [herdr-core](https://github.com/herdrdev/herdr-core) (`hc`), so 
 - buttons an app has added, such as the next step
 
 **For six seconds**, when an agent starts to need you, fails or finishes. With a sound, if you like.
+
+![An agent has finished: its row, with the buttons its app added](docs/images/toast.png)
+
+The pictures show sample data.
 
 ## One island for every app
 
