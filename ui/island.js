@@ -2,12 +2,13 @@
 // no mouse moves arrive here by themselves: the app says when the pointer comes and where it is.
 const {invoke} = window.__TAURI__.core, {listen} = window.__TAURI__.event;
 const LIST = 430, TOAST = 370, EAR = 46, TOAST_MS = 6000;
+const LOOK_MS = 1000; // a pointer that only passes over the notch has not read the list
 const $ = (id) => document.getElementById(id);
 const [island, wrap, panel] = [$('island'), $('wrap'), $('panel')];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 let W = WORDS.en, notch = null, view = {rows: [], sources: []}, herdr = false, sound = true;
-let inside = false, toast = null, toastTimer = 0, tab = localStorage.getItem('tab') ?? 'all', hot = null;
+let inside = false, came = 0, rested = false, toast = null, toastTimer = 0, tab = localStorage.getItem('tab') ?? 'all', hot = null;
 const said = new Map(); // `key:button` -> what became of a press, for a moment
 
 const age = (since) => {
@@ -21,7 +22,7 @@ const dot = (state, n) => `<i class="dot ${state}"></i>${n}`;
 
 function rowHtml(r) {
 	const s = sourceOf(r), seen = r.seen ? ' seen' : '';
-	const meta = r.state === 'work' ? (r.progress != null ? `${r.progress}%` : age(r.since_ms)) : W[r.state];
+	const meta = r.state === 'work' && r.progress != null ? `${r.progress}%` : r.state === 'work' || resting(r) ? age(r.since_ms) : W[r.state];
 	const rest = [r.address, r.folder, r.detail ?? (r.state === 'ask' ? W[r.kind] : '')].filter(Boolean).map(esc).join(' · ');
 	const free = !r.address || r.state === 'done' || r.state === 'idle';
 	const acts = r.actions.map((label, i) => { const what = said.get(`${r.key}:${i}`); return what ? `<button class="sent">${esc(what)}</button>` : free ? `<button data-act="${i}">${esc(label)}</button>` : ''; }).join('');
@@ -30,21 +31,25 @@ function rowHtml(r) {
 		+ `${r.state === 'work' && r.progress != null ? `<span class="bar" style="--p:${r.progress}"><i></i></span>` : ''}${acts ? `<span class="acts">${acts}</span>` : ''}</div>`;
 }
 
+/** Done and looked at: it needs nobody any more. An agent then rests with the idle ones, a finished job is over. */
+const over = (r) => r.state === 'done' && r.seen;
+const resting = (r) => r.state === 'idle' || (over(r) && !!r.address);
+
 const shown = () => view.sources.filter((s) => !s.hidden && view.rows.some((r) => r.source === s.id));
 /** The source whose tab is open, null for all of them. */
 const shownTab = () => (shown().length > 1 && shown().some((s) => s.id === tab) ? tab : null);
 
 function listHtml() {
 	const sources = shown(), at = shownTab() ?? 'all';
-	const count = (rows) => { const ask = rows.filter((r) => r.state === 'ask' || r.state === 'fail').length, busy = rows.filter((r) => r.state !== 'idle').length; return ask ? `<em class="ask">${ask}</em>` : busy ? `<em>${busy}</em>` : ''; };
+	const count = (rows) => { const ask = rows.filter((r) => r.state === 'ask' || r.state === 'fail').length, busy = rows.filter((r) => r.state !== 'idle' && !over(r)).length; return ask ? `<em class="ask">${ask}</em>` : busy ? `<em>${busy}</em>` : ''; };
 	const one = (id, name, rows, color) => `<button data-tab="${esc(id)}" class="${id === at ? 'on' : ''}">${color ? `<i class="tag" style="--s:${color}"></i>` : ''}${esc(name)}${count(rows)}</button>`;
 	const tabs = sources.length > 1 ? `<div class="tabs">${one('all', W.all, view.rows)}${sources.map((s) => one(s.id, s.name, view.rows.filter((r) => r.source === s.id), s.color)).join('')}</div>` : '';
 	const rows = view.rows.filter((r) => at === 'all' || r.source === at);
 	const groups = [[W.ask, (s) => s === 'ask' || s === 'fail'], [W.work, (s) => s === 'work'], [W.done, (s) => s === 'done']]
-		.map(([label, of]) => [label, rows.filter((r) => of(r.state))]).filter(([, list]) => list.length);
-	const idle = rows.filter((r) => r.state === 'idle').length, most = at === 'all' ? 4 : Infinity; // a source's own tab has all of them
+		.map(([label, of]) => [label, rows.filter((r) => of(r.state) && !over(r))]).filter(([, list]) => list.length);
+	const rest = rows.filter(resting), most = at === 'all' ? 4 : Infinity; // a source's own tab has all of them
 	return tabs + (groups.map(([label, list]) => `<div class="group">${label}<span>${list.length}</span></div>${list.slice(0, most).map(rowHtml).join('')}${list.length > most ? `<div class="more">${W.more(list.length - most)}</div>` : ''}`).join('') || `<div class="empty">${W.empty}</div>`)
-		+ (idle ? `<div class="more">${W.idle(idle)}</div>` : '') + `<div class="opts"><button data-mute>${W.sound(sound)}</button></div>`;
+		+ (rest.length ? `<button class="rests${rested ? ' on' : ''}" data-rest>${W.idle(rest.length)}</button>${rested ? rest.map(rowHtml).join('') : ''}` : '') + `<div class="opts"><button data-mute>${W.sound(sound)}</button></div>`;
 }
 
 function draw() {
@@ -85,22 +90,24 @@ function draw() {
 function hover(on) {
 	if (inside === on) return;
 	inside = on;
-	if (on) { toast = null; clearTimeout(toastTimer); } else { hot?.classList.remove('hot'); hot = null; spot = null; }
+	if (on) { came = Date.now(); toast = null; clearTimeout(toastTimer); } else { hot?.classList.remove('hot'); hot = null; spot = null; rested = false; }
 	draw();
-	if (!on) invoke('look', {source: shownTab()}); // what was in the list has been seen; it changes when the list is closed, not under the pointer
+	if (!on && Date.now() - came >= LOOK_MS) invoke('look', {source: shownTab()}); // what was in the list has been seen; it changes when the list is closed, not under the pointer
 }
 
+const PRESS = '[data-act], [data-tab], [data-mute], [data-rest], .row[data-open]';
 let spot = null;
 function point() {
-	const el = spot ? document.elementFromPoint(...spot)?.closest?.('[data-act], [data-tab], [data-mute], .row[data-open]') ?? null : null;
+	const el = spot ? document.elementFromPoint(...spot)?.closest?.(PRESS) ?? null : null;
 	if (el === hot) return;
 	hot?.classList.remove('hot'); hot = el; hot?.classList.add('hot');
 }
 
 document.addEventListener('click', (e) => {
-	const el = e.target.closest?.('[data-act], [data-tab], [data-mute], .row[data-open]');
+	const el = e.target.closest?.(PRESS);
 	if (!el) return;
 	if ('mute' in el.dataset) return invoke('mute');
+	if ('rest' in el.dataset) { rested = !rested; return draw(); }
 	if (el.dataset.tab) { tab = el.dataset.tab; localStorage.setItem('tab', tab); return draw(); }
 	const key = el.closest('.row').dataset.key, button = el.dataset.act == null ? null : Number(el.dataset.act);
 	const say = (what) => { if (button == null) return; said.set(`${key}:${button}`, what); draw(); setTimeout(() => { said.delete(`${key}:${button}`); draw(); }, 4000); };

@@ -13,6 +13,7 @@ flockbell reads [herdr-core](https://github.com/herdrdev/herdr-core) (`hc`), so 
 **Open**, when the pointer comes to the notch:
 
 - who needs you, who works and who is done, most urgent first
+- what is done leaves the list once you have looked at it; the last line, "idle agents", still has it
 - a tab for each app the agents come from, and the app's name on every row
 - a click brings you to the agent, in the app it belongs to
 - buttons an app has added, such as the next step

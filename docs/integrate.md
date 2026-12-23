@@ -80,7 +80,7 @@ Label an agent with your source, or write the document while flockbell runs, bef
 
 ## What the user has seen
 
-When the user has looked at an agent that is done, flockbell sets `flockbell.seen` on its terminal to the terminal's `turn`. Read it to stop showing the agent as new in your app, and set it when the user looks there:
+When the user has looked at an agent that is done, flockbell sets `flockbell.seen` on its terminal to the terminal's `turn`. The agent then leaves the list and rests with the idle ones until its next turn; an item without a terminal is not shown again. Read the label to stop showing the agent as new in your app, and set it when the user looks there:
 
 ```sh
 hc label t7 flockbell.seen=12

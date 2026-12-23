@@ -13,6 +13,7 @@ flockbell 讀的是 [herdr-core](https://github.com/herdrdev/herdr-core)（`hc`�
 **打開時**，把滑鼠移到瀏海：
 
 - 等你、執行中、做完了，最急的排前面
+- 做完的看過一次就收掉，要找時點最下面的「閒著的 agent」
 - 每個 app 一個分頁，每一列也寫出是哪個 app 的
 - 點一列，就回到那個 app 裡的那個 agent
 - app 加上的按鈕，例如下一步

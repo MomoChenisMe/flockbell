@@ -80,7 +80,7 @@ printf '%s\n' \
 
 ## 使用者看過了沒
 
-使用者看過做完的 agent 後，flockbell 會在那個終端機貼上 `flockbell.seen`，值是終端機的 `turn`。你的 app 可以讀它，不再把那個 agent 當成新的；使用者在你的 app 裡看過時，也由你來貼：
+使用者看過做完的 agent 後，flockbell 會在那個終端機貼上 `flockbell.seen`，值是終端機的 `turn`。那個 agent 就離開清單，和閒著的放在一起，直到下一次開工；沒有終端機的項目不再出現。你的 app 可以讀它，不再把那個 agent 當成新的；使用者在你的 app 裡看過時，也由你來貼：
 
 ```sh
 hc label t7 flockbell.seen=12

@@ -1,6 +1,6 @@
 [package]
 name = "flockbell"
-version = "0.1.0"
+version = "0.1.1"
 description = "Your coding agents in the MacBook notch, read from herdr-core (hc)."
 edition = "2021"
 license = "MIT"
